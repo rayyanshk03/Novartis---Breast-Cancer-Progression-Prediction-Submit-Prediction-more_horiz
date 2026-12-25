@@ -7,7 +7,12 @@ Final submissions close on 18 March 2027.
 ## Status
 
 First submission notebook is ready: [notebook/submission.ipynb](notebook/submission.ipynb).
-No leaderboard score yet.
+
+| Date | Submission | Public score |
+|---|---|---|
+| 2026-12-25 | Notebook version 3, both recipes below | 0.68 |
+
+Local checks:
 
 | Recipe | Registry CV (10 x 5 folds) | Transfer tests (mean of 7) |
 |---|---|---|
