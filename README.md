@@ -12,6 +12,7 @@ Latest submitted notebook: [notebook/submission.ipynb](notebook/submission.ipynb
 |---|---|---|
 | 2026-12-25 | Compact registry blend + compact trial Cox | 0.68 |
 | 2026-12-25 | Same registry blend + wide trial panel | 0.70 |
+| 2026-12-25 | Half compact, half wide registry + wide trial panel | 0.70, rank up from 2,345 to 1,726 |
 
 Local checks:
 
@@ -26,7 +27,10 @@ wide panels do better on the real trial patients, and our own score rose from 0.
 only that half changed. `src/check_wide.py` scores both recipes on the same folds.
 
 On the registry half, the 50/50 mix ties with the compact blend (0.6455 against 0.6453, 6 x 5 folds,
-`src/check_registry.py`), so the leaderboard has to show whether it helps.
+`src/check_registry.py`). On the leaderboard it moved the full score up, though not the second decimal.
+
+Tried and not used: day-by-day classifiers, a boosted time model and a linear pair model. Each one lowered
+the registry mix by 0.002 to 0.004 on local folds (`src/check_diverse.py`).
 
 Transfer tests train on one kind of patient and score another. They stand in for the trial
 half, which has no labels. These numbers are a little optimistic: features were chosen after
