@@ -23,7 +23,7 @@ assert set(sub["USUBJID"]) == set(sample["USUBJID"]) and sub["USUBJID"].is_uniqu
 assert np.isfinite(sub["prediction"]).all()
 sub.to_csv("submission.csv", index=False)
 print("submission.csv written:", len(sub), "rows")'''
-nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: blend of prior-shrunk Cox, boosted Cox trees and SVR. "
+nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: half compact blend (prior-shrunk Cox, boosted Cox trees, SVR), half wide panel. "
                      "Trial patients: a wide panel of four learners, one vote each.\n\nThe wide panel follows the design of two public "
                      "Apache 2.0 notebooks: prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. "
                      "Masked columns are used only as numbered codes."),

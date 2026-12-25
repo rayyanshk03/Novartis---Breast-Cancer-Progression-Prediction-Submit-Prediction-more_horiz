@@ -25,6 +25,9 @@ The wide panel is worse on these local tests. It is used anyway because public n
 wide panels do better on the real trial patients, and our own score rose from 0.68 to 0.70 when
 only that half changed. `src/check_wide.py` scores both recipes on the same folds.
 
+On the registry half, the 50/50 mix ties with the compact blend (0.6455 against 0.6453, 6 x 5 folds,
+`src/check_registry.py`), so the leaderboard has to show whether it helps.
+
 Transfer tests train on one kind of patient and score another. They stand in for the trial
 half, which has no labels. These numbers are a little optimistic: features were chosen after
 looking at all the training patients, and two of the prior sources describe the RIBANNA
@@ -40,7 +43,7 @@ registry, which may include the same patients.
 
 | Half | Model | Why |
 |---|---|---|
-| Registry | Rank average of compact Cox, boosted Cox trees and SVR | Labels exist, so CV can guide it |
+| Registry | Half compact blend (Cox, boosted Cox trees, SVR), half wide panel | Ties on local folds; public results favour wide models |
 | Trial | Wide panel: ridge Cox, two boosted Cox models, extra trees, equal votes | Reported to carry over better than a compact model |
 
 Visit counts are kept out of the models because they describe the study schedule, not the

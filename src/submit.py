@@ -20,7 +20,9 @@ def predict(root):
     for s in np.unique(study):
         i = study == s
         # The metric ranks within each study, so each study gets its own recipe.
-        out[i] = rank01(panel.predict(V[i])) if s == 1 else np.mean([rank01(p[i]) for p in registry], axis=0)
+        out[i] = rank01(panel.predict(V[i]))
+        if s != 1:   # registry patients: half wide panel, half compact blend
+            out[i] = (out[i] + rank01(np.mean([rank01(p[i]) for p in registry], axis=0))) / 2
     return pd.DataFrame({"USUBJID": te["USUBJID"], "prediction": out})
 
 
