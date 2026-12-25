@@ -29,6 +29,9 @@ only that half changed. `src/check_wide.py` scores both recipes on the same fold
 On the registry half, the 50/50 mix ties with the compact blend (0.6455 against 0.6453, 6 x 5 folds,
 `src/check_registry.py`). On the leaderboard it moved the full score up, though not the second decimal.
 
+Adapting to the test patients (`src/adapt.py`, `src/check_adapt.py`): matching column scales did not help
+(-0.001) and weighting similar patients gained 0.004 on average, nearly all from one of nine groups.
+
 Tried and not used: day-by-day classifiers, a boosted time model and a linear pair model. Each one lowered
 the registry mix by 0.002 to 0.004 on local folds (`src/check_diverse.py`).
 
@@ -48,7 +51,7 @@ registry, which may include the same patients.
 | Half | Model | Why |
 |---|---|---|
 | Registry | Half compact blend (Cox, boosted Cox trees, SVR), half wide panel | Ties on local folds; public results favour wide models |
-| Trial | Wide panel: ridge Cox, two boosted Cox models, extra trees, equal votes | Reported to carry over better than a compact model |
+| Trial | 65% wide panel (ridge Cox, two boosted Cox models, extra trees, equal votes), 35% compact Cox | The mix beat the panel alone in all 9 shifted patient groups |
 
 Visit counts are kept out of the models because they describe the study schedule, not the
 patient. Sources for the published risk factors are in [src/priors.py](src/priors.py).

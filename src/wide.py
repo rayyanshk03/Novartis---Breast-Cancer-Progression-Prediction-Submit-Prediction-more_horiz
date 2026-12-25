@@ -91,10 +91,10 @@ class FlaggedCox(PriorCox):
         Z = X.clip(self.lo, self.hi, axis=1)
         return pd.concat([Z, X[self.flag].isna().astype(float).add_prefix("blank_")], axis=1)
 
-    def fit(self, X, time, event):
+    def fit(self, X, time, event, weight=None):
         self.lo, self.hi = X.quantile(.01), X.quantile(.99)
         self.flag = [c for c in X if X[c].isna().mean() > .05]
-        return super().fit(self._frame(X), time, event)
+        return super().fit(self._frame(X), time, event, weight)
 
     def predict(self, X):
         return super().predict(self._frame(X))
@@ -106,7 +106,7 @@ class WidePanel:
     def __init__(self, seeds=4):
         self.seeds = seeds
 
-    def fit(self, X, time, event):
+    def fit(self, X, time, event, weight=None):
         from sklearn.ensemble import ExtraTreesRegressor
         use = usable(X); core = [c for c in use if not c.startswith(COUNTS)]
         clin = [c for c in core if c.startswith(CLINICAL_PARTS)]
@@ -115,7 +115,7 @@ class WidePanel:
                   (core, ResidualModel(ExtraTreesRegressor(800, min_samples_leaf=18, max_features=.3, n_jobs=-1, random_state=0))),
                   (clin, XGBCox(self.seeds, 300, **kw))]
         for c, m in self.m:
-            m.fit(X[c], time, event)
+            m.fit(X[c], time, event, weight)
         return self
 
     def members(self, X):
