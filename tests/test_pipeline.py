@@ -12,6 +12,7 @@ from metric import cindex
 from models import PriorCox, _cox_loss
 from submit import predict
 from synthetic import make
+from wide import build_wide
 
 
 def test_metric_matches_lifelines():
@@ -56,6 +57,15 @@ def test_features_do_not_depend_on_other_patients(tmp_path):
     keep = m["USUBJID"][:20]
     b = build(m[:20], {k: v[v["USUBJID"].isin(keep)] for k, v in T.items()})
     pd.testing.assert_frame_equal(a.iloc[:20], b)
+    small = {k: v[v["USUBJID"].isin(keep)] for k, v in T.items()}
+    pd.testing.assert_frame_equal(build_wide(m, T).iloc[:20], build_wide(m[:20], small))
+
+
+def test_curve_numbers_by_hand():
+    from wide import _curve
+    d = pd.DataFrame({"USUBJID": "a", "day": [-5, 0, 30, 60, 90], "v": [9., 1, 2, 3, 4]})
+    r = _curve(d.iloc[1:], "day", "v").loc["a"]
+    assert (r["v_base"], r["v_late"], r["v_change"], r["v_max"]) == (1, 4, 3, 4) and r["v_slope"] == pytest.approx(1)
 
 
 def test_every_model_uses_the_published_risks():

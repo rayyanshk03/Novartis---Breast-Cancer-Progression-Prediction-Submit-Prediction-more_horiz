@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 SRC = Path(__file__).parent
-MODS = ["data", "features", "priors", "models", "submit"]
+MODS = ["data", "features", "priors", "models", "wide", "submit"]
 
 
 def code(m):
@@ -24,7 +24,9 @@ assert np.isfinite(sub["prediction"]).all()
 sub.to_csv("submission.csv", index=False)
 print("submission.csv written:", len(sub), "rows")'''
 nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: blend of prior-shrunk Cox, boosted Cox trees and SVR. "
-                     "Trial patients: Cox shrunk strongly toward published risk factors."),
+                     "Trial patients: a wide panel of four learners, one vote each.\n\nThe wide panel follows the design of two public "
+                     "Apache 2.0 notebooks: prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. "
+                     "Masked columns are used only as numbered codes."),
                 *[cell("code", code(m)) for m in MODS], cell("code", RUN)],
       "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}

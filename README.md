@@ -6,18 +6,23 @@ Final submissions close on 18 March 2027.
 
 ## Status
 
-First submission notebook is ready: [notebook/submission.ipynb](notebook/submission.ipynb).
+Second submission notebook is ready, not yet submitted: [notebook/submission.ipynb](notebook/submission.ipynb).
 
 | Date | Submission | Public score |
 |---|---|---|
-| 2026-12-25 | Notebook version 3, both recipes below | 0.68 |
+| 2026-12-25 | Compact registry blend + compact trial Cox | 0.68 |
 
 Local checks:
 
 | Recipe | Registry CV (10 x 5 folds) | Transfer tests (mean of 7) |
 |---|---|---|
 | Registry half: Cox + boosted trees + SVR | 0.6430 | 0.6280 |
-| Trial half: Cox shrunk toward 6 published risks | 0.6413 | 0.6343 |
+| Trial half, first submission: Cox shrunk toward 6 published risks | 0.6413 | 0.6343 |
+| Trial half, now: wide panel (4 x 5 folds) | 0.6334 | 0.6166 |
+
+The wide panel is worse on these local tests. It is used anyway because public notebooks report that
+wide panels do better on the real trial patients; the next submission tests that. Compare with
+`src/check_wide.py`, which scores both recipes on the same folds.
 
 Transfer tests train on one kind of patient and score another. They stand in for the trial
 half, which has no labels. These numbers are a little optimistic: features were chosen after
@@ -35,10 +40,14 @@ registry, which may include the same patients.
 | Half | Model | Why |
 |---|---|---|
 | Registry | Rank average of compact Cox, boosted Cox trees and SVR | Labels exist, so CV can guide it |
-| Trial | Clinical Cox only, shrunk toward published risk factors | Fewer registry-specific patterns to carry over |
+| Trial | Wide panel: ridge Cox, two boosted Cox models, extra trees, equal votes | Reported to carry over better than a compact model |
 
 Visit counts are kept out of the models because they describe the study schedule, not the
 patient. Sources for the published risk factors are in [src/priors.py](src/priors.py).
+
+The wide panel in [src/wide.py](src/wide.py) follows the design of two public Apache 2.0 Kaggle notebooks:
+prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. The code is our own.
+Masked columns are used only as numbered codes.
 
 ## Run it
 
