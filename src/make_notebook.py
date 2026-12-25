@@ -1,12 +1,21 @@
-"""Join the source files into one offline Kaggle notebook: notebook/submission.ipynb"""
-import json, re
+"""Join the source files into one offline Kaggle notebook: notebook/submission.ipynb
+
+`python src/make_notebook.py TRIAL_RELEARN=0.3 submission_relearn` writes a second notebook with one switch changed.
+"""
+import json, re, sys
 from pathlib import Path
 SRC = Path(__file__).parent
 MODS = ["data", "features", "priors", "models", "wide", "adapt", "submit"]
 
 
+SWITCH, NAME = (sys.argv[1].split("="), sys.argv[2]) if len(sys.argv) == 3 else (None, "submission")
+
+
 def code(m):
     s = (SRC / f"{m}.py").read_text().split('if __name__ == "__main__":')[0]
+    if m == "submit" and SWITCH:
+        s, n = re.subn(rf"^{SWITCH[0]} = \S+", f"{SWITCH[0]} = {SWITCH[1]}", s, flags=re.M)
+        assert n == 1, "unknown switch"
     return re.sub(rf"^from ({'|'.join(MODS)}) import .*\n", "", s, flags=re.M).strip()
 
 
@@ -33,4 +42,4 @@ nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: hal
 for i, c in enumerate(nb["cells"]):
     c["id"] = f"cell{i}"
 out = SRC.parent / "notebook"; out.mkdir(exist_ok=True)
-(out / "submission.ipynb").write_text(json.dumps(nb, indent=1)); print("wrote", out / "submission.ipynb")
+(out / f"{NAME}.ipynb").write_text(json.dumps(nb, indent=1)); print("wrote", out / f"{NAME}.ipynb")

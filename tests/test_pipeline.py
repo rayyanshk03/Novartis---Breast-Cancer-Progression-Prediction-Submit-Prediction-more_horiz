@@ -6,6 +6,8 @@ import pytest
 from lifelines import CoxPHFitter
 from lifelines.utils import concordance_index
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
+import submit
+from adapt import relearn
 from data import load
 from features import build
 from metric import cindex
@@ -73,3 +75,20 @@ def test_every_model_uses_the_published_risks():
     from priors import PRIOR
     need = {"age", "n_sites", "med_advanced", "grade", "ecog_any", "tfi_decay"}
     assert need <= set(PRIOR) and need <= set(CORE) and need <= set(TRIAL)
+
+
+def test_relearn_ignores_units_and_blanks_and_finds_the_signal():
+    r = np.random.default_rng(4); Z = pd.DataFrame(r.normal(size=(300, 5)), columns=list("abcde")); y = Z["a"] + r.normal(size=300)
+    Z["empty"] = np.nan; Z["rare"] = (np.arange(300) < 3).astype(float); Z.loc[::7, "b"] = np.nan
+    p = relearn(Z, y)
+    assert np.isfinite(p).all() and np.corrcoef(p, Z["a"])[0, 1] > .9
+    assert np.allclose(p, relearn(Z.assign(a=Z["a"] * 40 + 9), y))
+    assert np.allclose(p, relearn(Z.drop(columns=["empty", "rare"]), y))
+
+
+def test_relearning_changes_trial_patients_only(tmp_path, monkeypatch):
+    make(tmp_path, "train", 200, 2, 5); make(tmp_path, "test", 160, 1, 6)
+    d = pd.read_csv(tmp_path / "test.csv"); d.loc[:79, "STUDYTYPE"] = 2; d.to_csv(tmp_path / "test.csv", index=False)
+    a = predict(tmp_path); monkeypatch.setattr(submit, "TRIAL_RELEARN", .3); b = predict(tmp_path)
+    same = np.isclose(a["prediction"], b["prediction"])
+    assert same[:80].all() and not same[80:].all()

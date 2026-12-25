@@ -2,7 +2,7 @@
 import argparse
 import numpy as np
 import pandas as pd
-from adapt import similarity
+from adapt import relearn, similarity
 from data import load
 from features import CORE, TRIAL, build
 from models import PriorCox, XGBCox, kernel, rank01
@@ -13,6 +13,7 @@ from wide import COUNTS, WidePanel, build_wide, usable
 REGISTRY_WIDE = 0.50     # wide panel's share for registry patients; the compact blend has the rest
 TRIAL_WIDE = 0.65        # wide panel's share for trial patients; the compact Cox has the rest
 TRIAL_WEIGHTED = False   # favour training patients who resemble the trial patients
+TRIAL_RELEARN = 0.0      # share of the ranking relearned on the trial patients themselves
 
 
 def predict(root):
@@ -35,6 +36,9 @@ def predict(root):
             compact = np.mean([rank01(k.fit(X[CORE], t, e).predict(Z.loc[i, CORE])) for k in ms], axis=0)
             m, share = panel, REGISTRY_WIDE
         out[i] = share * rank01(m.predict(V[i])) + (1 - share) * rank01(compact)
+        if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
+            now = rank01(out[i])
+            out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))
     return pd.DataFrame({"USUBJID": te["USUBJID"], "prediction": out})
 
 

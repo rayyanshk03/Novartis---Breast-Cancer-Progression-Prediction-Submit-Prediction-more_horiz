@@ -27,11 +27,25 @@ Change when mixed 30% into the current trial recipe (0.6412 on folds, 0.6323 on 
 
 These are our own simple versions, so a better-tuned version could do better.
 
+### Relearning, tested again on fresh splits (`src/check_relearn.py`)
+
+Setting fixed beforehand: penalty 0.3, 30% share. Notebook: `notebook/submission_relearn.ipynb`. Not submitted yet.
+
+| Test (20 splits each) | Gain on the trial recipe | Splits won |
+|---|---|---|
+| Fresh folds | +0.0008 | 65% |
+| Fresh shifted halves | +0.0014 | 75% |
+| Shifted halves, a third of coded columns hidden from training | +0.0015 | 80% |
+| The same, hidden columns not given back | +0.0014 | 75% |
+
+The last two rows are almost equal, so learning from columns that are blank in training is not where the gain comes from.
+On the final score, which averages two halves, a gain of this size is under 0.001.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |
 |---|---|---|
-| Relearn on the hidden trial patients | Only tested idea that helped; can use columns that are blank in training | One submission |
+| Relearn on the hidden trial patients | Built and tested, small steady gain (see below) | One submission |
 | Documented trial-only column (THERAPY5) and menopausal status | Never varies in training, meaning is documented | Published effect sizes |
 | Small-data foundation models | Different kind of model | A licence that allows company use; offline weights |
 | Merge with a strong team | Combines independent models | Before 2027-03-11 |
