@@ -1,0 +1,11 @@
+# Competition data must never be redistributed (rules B.5)
+data/
+*.zip
+*.csv
+*.parquet
+oof/
+submissions/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store

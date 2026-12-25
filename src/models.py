@@ -1,0 +1,71 @@
+"""Ridge Cox that shrinks toward published risk directions, plus boosted Cox trees."""
+import numpy as np
+from scipy.optimize import minimize
+from scipy.stats import rankdata
+
+
+def _cox_loss(beta, X, tie_end, event, prior, lam):
+    eta = X @ beta
+    c = eta.max()
+    w = np.exp(eta - c)
+    cs = np.cumsum(w)[tie_end]                 # risk set: everyone with time >= t_i (Breslow)
+    n = event.sum()
+    ll = (event * (eta - c - np.log(cs))).sum()
+    a = np.zeros(len(eta))
+    np.add.at(a, tie_end, event / cs)
+    grad = X.T @ (event - w * np.cumsum(a[::-1])[::-1])
+    d = beta - prior
+    return -ll / n + 0.5 * lam * d @ d, -grad / n + lam * d
+
+
+class PriorCox:
+    """Cox model with penalty lam * |beta - prior|^2. prior = 0 is ordinary ridge."""
+
+    def __init__(self, lam=0.1, prior=None):
+        self.lam, self.prior = lam, prior or {}
+
+    def _prep(self, X):
+        Z = (X[self.cols].fillna(self.med) - self.mu) / self.sd
+        return Z.clip(-4, 4).to_numpy()
+
+    def fit(self, X, time, event):
+        self.cols = list(X.columns)
+        self.med = X.median().fillna(0)
+        F = X.fillna(self.med)
+        self.mu, self.sd = F.mean(), F.std().replace(0, 1.0)
+        o = np.argsort(-np.asarray(time, float), kind="stable")
+        t = np.asarray(time, float)[o]
+        e = np.asarray(event, float)[o]
+        end = np.searchsorted(-t, -t, side="right") - 1
+        # priors are log hazard ratios per raw unit; put them on the standardised scale
+        p = np.array([self.prior.get(c, 0.0) for c in self.cols]) * self.sd.to_numpy()
+        res = minimize(_cox_loss, p.copy(), args=(self._prep(X)[o], end, e, p, self.lam),
+                       jac=True, method="L-BFGS-B")
+        self.beta = res.x
+        return self
+
+    def predict(self, X):
+        return self._prep(X) @ self.beta
+
+
+class XGBCox:
+    def __init__(self, seeds=5, rounds=250, **kw):
+        self.seeds, self.rounds = seeds, rounds
+        self.params = dict(objective="survival:cox", eta=0.03, max_depth=3, min_child_weight=10,
+                           subsample=0.7, colsample_bytree=0.3, reg_lambda=10, nthread=8) | kw
+
+    def fit(self, X, time, event):
+        import xgboost as xgb
+        y = np.where(np.asarray(event) == 1, time, -np.asarray(time, float))
+        d = xgb.DMatrix(X.to_numpy(), label=y)
+        self.m = [xgb.train(self.params | {"seed": s}, d, self.rounds) for s in range(self.seeds)]
+        return self
+
+    def predict(self, X):
+        import xgboost as xgb
+        d = xgb.DMatrix(X.to_numpy())
+        return np.mean([m.predict(d, output_margin=True) for m in self.m], axis=0)
+
+
+def rank01(x):
+    return rankdata(x) / len(x)
