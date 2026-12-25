@@ -34,6 +34,9 @@ Adapting to the test patients (`src/adapt.py`, `src/check_adapt.py`): matching c
 
 What the score can realistically reach, and the ideas tested so far, are in [IDEAS.md](IDEAS.md).
 
+Repeated measurements add noise to the wide panel: leaving them out gained 0.003 on registry folds, and shrinking each
+patient's trend gained 0.003 on shifted groups (`src/curves.py`, `src/check_measures.py`). Both are within the range of luck.
+
 Tried and not used: day-by-day classifiers, a boosted time model and a linear pair model. Each one lowered
 the registry mix by 0.002 to 0.004 on local folds (`src/check_diverse.py`).
 

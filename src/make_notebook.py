@@ -1,20 +1,21 @@
 """Join the source files into one offline Kaggle notebook: notebook/submission.ipynb
 
 `python src/make_notebook.py TRIAL_RELEARN=0.3 submission_relearn` writes a second notebook with one switch changed.
+Several switches are separated by commas; text values keep their quotes: `'TRIAL_CURVES="shrunk"'`.
 """
 import json, re, sys
 from pathlib import Path
 SRC = Path(__file__).parent
-MODS = ["data", "features", "priors", "models", "wide", "adapt", "submit"]
+MODS = ["data", "features", "priors", "models", "wide", "curves", "adapt", "submit"]
 
 
-SWITCH, NAME = (sys.argv[1].split("="), sys.argv[2]) if len(sys.argv) == 3 else (None, "submission")
+SWITCHES, NAME = ([x.split("=") for x in sys.argv[1].split(",")], sys.argv[2]) if len(sys.argv) == 3 else ([], "submission")
 
 
 def code(m):
     s = (SRC / f"{m}.py").read_text().split('if __name__ == "__main__":')[0]
-    if m == "submit" and SWITCH:
-        s, n = re.subn(rf"^{SWITCH[0]} = \S+", f"{SWITCH[0]} = {SWITCH[1]}", s, flags=re.M)
+    for name, value in SWITCHES if m == "submit" else []:
+        s, n = re.subn(rf"^{name} = \S+", f"{name} = {value}", s, flags=re.M)
         assert n == 1, "unknown switch"
     return re.sub(rf"^from ({'|'.join(MODS)}) import .*\n", "", s, flags=re.M).strip()
 

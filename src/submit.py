@@ -3,6 +3,7 @@ import argparse
 import numpy as np
 import pandas as pd
 from adapt import relearn, similarity
+from curves import with_curves
 from data import load
 from features import CORE, TRIAL, build
 from models import PriorCox, XGBCox, kernel, rank01
@@ -14,6 +15,8 @@ REGISTRY_WIDE = 0.50     # wide panel's share for registry patients; the compact
 TRIAL_WIDE = 0.65        # wide panel's share for trial patients; the compact Cox has the rest
 TRIAL_WEIGHTED = False   # favour training patients who resemble the trial patients
 TRIAL_RELEARN = 0.0      # share of the ranking relearned on the trial patients themselves
+REGISTRY_CURVES = "raw"  # repeated measurements in the wide panel: raw, shrunk or none
+TRIAL_CURVES = "raw"
 
 
 def predict(root):
@@ -21,21 +24,26 @@ def predict(root):
     X, Z = build(tr, trt), build(te, tet)
     W = build_wide(tr, trt); V = build_wide(te, tet).reindex(columns=W.columns)
     t, e = tr["PROGRESSDAY"], tr["PROGRESS"]
-    panel = WidePanel().fit(W, t, e)
+    fitted = {}                      # one wide panel per way of using the repeated measurements
+
+    def wide(kind):
+        if kind not in fitted:
+            A, B = with_curves(kind, W, V, (tr, trt), (te, tet)); fitted[kind] = WidePanel().fit(A, t, e), B
+        return fitted[kind]
     study = te["STUDYTYPE"].to_numpy(); out = np.zeros(len(te))
     for s in np.unique(study):       # the metric ranks within each study, so each gets its own recipe
         i = study == s
         if s == 1:
-            m = panel
+            m, B = wide(TRIAL_CURVES)
             if TRIAL_WEIGHTED and i.sum() >= 50:      # the six placeholder rows are too few to compare with
                 core = [c for c in usable(W) if not c.startswith(COUNTS)]
-                m = WidePanel().fit(W, t, e, similarity(W[core], V.loc[i, core]))
+                m, B = WidePanel().fit(W, t, e, similarity(W[core], V.loc[i, core])), V
             compact, share = PriorCox(1.0, PRIOR).fit(X[TRIAL], t, e).predict(Z.loc[i, TRIAL]), TRIAL_WIDE
         else:
             ms = (PriorCox(0.3, PRIOR), XGBCox(rounds=250, max_depth=2), kernel())
             compact = np.mean([rank01(k.fit(X[CORE], t, e).predict(Z.loc[i, CORE])) for k in ms], axis=0)
-            m, share = panel, REGISTRY_WIDE
-        out[i] = share * rank01(m.predict(V[i])) + (1 - share) * rank01(compact)
+            (m, B), share = wide(REGISTRY_CURVES), REGISTRY_WIDE
+        out[i] = share * rank01(m.predict(B[i])) + (1 - share) * rank01(compact)
         if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
             now = rank01(out[i])
             out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))

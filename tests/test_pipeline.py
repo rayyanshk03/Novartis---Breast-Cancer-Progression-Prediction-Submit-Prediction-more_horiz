@@ -92,3 +92,26 @@ def test_relearning_changes_trial_patients_only(tmp_path, monkeypatch):
     a = predict(tmp_path); monkeypatch.setattr(submit, "TRIAL_RELEARN", .3); b = predict(tmp_path)
     same = np.isclose(a["prediction"], b["prediction"])
     assert same[:80].all() and not same[80:].all()
+
+
+def test_shrunk_lines_beat_least_squares_and_ignore_other_patients():
+    from curves import shrink
+    r = np.random.default_rng(7); b = np.c_[70 + 8 * r.normal(size=600), -.3 + .5 * r.normal(size=600)]; S = []
+    for a0, a1 in b:
+        x = r.uniform(0, 3.3, r.integers(2, 7)); y = a0 + a1 * x + 1.5 * r.normal(size=len(x))
+        S.append([len(x), x.sum(), (x * x).sum(), y.sum(), (x * y).sum(), (y * y).sum()])
+    S = {"q": np.array(S)}; F = shrink(S, S); n, x, xx, y, xy, _ = S["q"].T; ols = (n * xy - x * y) / (n * xx - x * x)
+    rmse = lambda v: np.sqrt(np.mean((v - b[:, 1]) ** 2))
+    assert rmse(F["q_eb_slope"]) < min(rmse(ols), .5) and abs(F["q_eb_slope"].mean() + .3) < .1
+    assert np.allclose(F.iloc[:20], shrink(S, {"q": S["q"][:20]}))
+    assert shrink(S, {"q": np.zeros((3, 6))}).isna().all().all()
+
+
+def test_curve_switches_change_only_their_own_half(tmp_path, monkeypatch):
+    make(tmp_path, "train", 200, 2, 5); make(tmp_path, "test", 80, 1, 6)
+    d = pd.read_csv(tmp_path / "test.csv"); d.loc[:39, "STUDYTYPE"] = 2; d.to_csv(tmp_path / "test.csv", index=False)
+    a = predict(tmp_path)["prediction"]
+    for name, kind, mine in [("TRIAL_CURVES", "shrunk", slice(40, 80)), ("REGISTRY_CURVES", "none", slice(0, 40))]:
+        with monkeypatch.context() as m:
+            m.setattr(submit, name, kind); b = predict(tmp_path)["prediction"]
+        moved = ~np.isclose(a, b); assert moved[mine].any() and moved.sum() == moved[mine].sum() and np.isfinite(b).all()

@@ -41,6 +41,42 @@ Setting fixed beforehand: penalty 0.3, 30% share. Notebook: `notebook/submission
 The last two rows are almost equal, so learning from columns that are blank in training is not where the gain comes from.
 On the final score, which averages two halves, a gain of this size is under 0.001.
 
+## Outside review: five more ideas (2026-12-26)
+
+A second AI model (GPT-6.3 Astra) read this repository and proposed five ideas. Each was swapped into the trial recipe
+(`src/transfer.py`): 10 folds plus seven shifted tests, such as fewer visits, missing tables and shorter follow-up.
+
+| Idea | Folds | Mean of shifted tests | Verdict |
+|---|---|---|---|
+| Shrunken trajectories (mixed model per measurement) | +0.0039 | +0.0034 | Retested below |
+| Same score when a patient is seen less often (penalty on the Cox member) | +0.0013 | +0.0013 | Small |
+| The same, by training on thinned copies | +0.0010 | +0.0009 | Small |
+| Shares of coded counts, added / instead of counts | -0.0002 / 0.0000 | +0.0001 / +0.0002 | No effect |
+| Timeline of earlier treatment | -0.0009 | -0.0010 | Hurts; only 318 patients have two finished drugs |
+| Pair ranking with weights for lost follow-up | -0.0011 | -0.0011 | Hurts, same as without weights |
+| Ablation: no blank flags / no minimum and maximum | +0.0006 / +0.0008 | +0.0008 / +0.0008 | Small |
+
+Retest on 30 fresh folds and 24 fresh shifted halves (`src/check_measures.py`), with controls:
+
+| Repeated measurements in the wide panel | Registry recipe, folds | Trial recipe, folds | Trial recipe, halves |
+|---|---|---|---|
+| Shrunken | +0.0013 | +0.0016 | +0.0030 (won 92%) |
+| Left out | +0.0030 | +0.0042 | +0.0059 (won 88%) |
+
+Every patient-bootstrap interval on these folds includes zero. Leaving the measurements out does better than shrinking them,
+so much of the gain comes from having fewer noisy columns. Local tests also preferred the compact model to the wide panel,
+and the leaderboard said the opposite, so the trial half keeps them in shrunken form.
+
+Candidate: `notebook/submission_curves.ipynb` leaves them out for registry patients and shrinks them for trial patients.
+Expected gain on the final score is about 0.002 to 0.003. Not submitted.
+
+The review's criticisms, checked:
+
+- Right: the ridge member carries 147 blank flags next to 202 columns. Removing them gained 0.0006 to 0.0008.
+- Right: `check_wide.py` tests a half-and-half mix, while the submission uses 65/35. `src/transfer.py` matches the submission exactly, apart from using one boosting seed.
+- Right, small: 47 of 335 "trial-like" patients have no baseline ECOG. That group is only a diagnostic.
+- Right, tiny: the two baseline definitions give a different weight for 6 of 1,073 patients.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |
