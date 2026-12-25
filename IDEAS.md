@@ -31,11 +31,32 @@ These are our own simple versions, so a better-tuned version could do better.
 
 | Idea | Why it could matter | What it needs |
 |---|---|---|
-| Train on real trial patients | The only way to learn the trial half directly | A free public dataset with progression times; host answer on stacking rows (thread 772050) |
 | Relearn on the hidden trial patients | Only tested idea that helped; can use columns that are blank in training | One submission |
 | Documented trial-only column (THERAPY5) and menopausal status | Never varies in training, meaning is documented | Published effect sizes |
 | Small-data foundation models | Different kind of model | A licence that allows company use; offline weights |
 | Merge with a strong team | Combines independent models | Before 2027-03-11 |
+
+## Search for outside patient data (2026-12-25)
+
+No usable dataset found: none is free, openly licensed, about advanced HR-positive disease on this kind of drug, and
+has progression times plus the columns we share. Nothing was downloaded.
+
+| Source | What it has | Why not |
+|---|---|---|
+| [Project Data Sphere](https://data.projectdatasphere.org/documents/resources_data_user_agreement.pdf) | Real trial patients, free after an application | Agreement calls the data nonpublic and bars sharing it with third parties, so it cannot be attached to a notebook. A [model on five of its breast trials](https://github.com/denizkenankilic/mbc-pfs-calculator) reached 0.60 |
+| [curatedBreastData](https://zenodo.org/records/21415886) | About 2,700 samples, CC BY 4.0 | Gene expression; its manual shows no progression times and no CDK4/6 drugs |
+| [MSK metastatic study, cBioPortal](https://www.cbioportal.org/study/summary?id=breast_ink4_msk_2021) | 1,365 tumour samples | No outcome times among its clinical fields |
+| [Mendeley CDK4/6 set](https://data.mendeley.com/datasets/6xhbthd425/1) | Patients before CDK4/6 treatment, CC BY 4.0 | Described as blood chemistry only; files not opened |
+| MSK-CHORD | Large clinical and genomic set | Non-commercial licence, which the hosts advise against |
+| AACR GENIE BPC | Breast cancer records | Reviewed access, no redistribution; host answer pending (thread 771698) |
+| Vivli, YODA, NCI archive | Trial patients | Controlled access, which the hosts say is generally not acceptable |
+
+Not checked: the Project Data Sphere catalog did not load without an account, and Zenodo and Harvard Dataverse were
+only partly searchable.
+
+Published effect sizes are still useful. Removing them from our compact trial model costs 0.003 to 0.004 on our folds.
+[Another entrant](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769465) found the opposite with
+larger effects taken from the MONALEESA trials.
 
 ## Ruled out
 
