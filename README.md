@@ -32,6 +32,8 @@ On the registry half, the 50/50 mix ties with the compact blend (0.6455 against 
 Adapting to the test patients (`src/adapt.py`, `src/check_adapt.py`): matching column scales did not help
 (-0.001) and weighting similar patients gained 0.004 on average, nearly all from one of nine groups.
 
+What the score can realistically reach, and the ideas tested so far, are in [IDEAS.md](IDEAS.md).
+
 Tried and not used: day-by-day classifiers, a boosted time model and a linear pair model. Each one lowered
 the registry mix by 0.002 to 0.004 on local folds (`src/check_diverse.py`).
 
