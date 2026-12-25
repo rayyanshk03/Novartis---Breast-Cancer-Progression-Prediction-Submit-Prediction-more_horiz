@@ -6,11 +6,12 @@ Final submissions close on 18 March 2027.
 
 ## Status
 
-Second submission notebook is ready, not yet submitted: [notebook/submission.ipynb](notebook/submission.ipynb).
+Latest submitted notebook: [notebook/submission.ipynb](notebook/submission.ipynb).
 
 | Date | Submission | Public score |
 |---|---|---|
 | 2026-12-25 | Compact registry blend + compact trial Cox | 0.68 |
+| 2026-12-25 | Same registry blend + wide trial panel | 0.70 |
 
 Local checks:
 
@@ -21,8 +22,8 @@ Local checks:
 | Trial half, now: wide panel (4 x 5 folds) | 0.6334 | 0.6166 |
 
 The wide panel is worse on these local tests. It is used anyway because public notebooks report that
-wide panels do better on the real trial patients; the next submission tests that. Compare with
-`src/check_wide.py`, which scores both recipes on the same folds.
+wide panels do better on the real trial patients, and our own score rose from 0.68 to 0.70 when
+only that half changed. `src/check_wide.py` scores both recipes on the same folds.
 
 Transfer tests train on one kind of patient and score another. They stand in for the trial
 half, which has no labels. These numbers are a little optimistic: features were chosen after
