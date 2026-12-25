@@ -67,5 +67,40 @@ class XGBCox:
         return np.mean([m.predict(d, output_margin=True) for m in self.m], axis=0)
 
 
+def null_residual(time, event):
+    """Martingale residual with no covariates: events minus expected events."""
+    t, e = np.asarray(time, float), np.asarray(event, float)
+    u = np.unique(t[e == 1])
+    haz = np.array([((t == k) & (e == 1)).sum() / (t >= k).sum() for k in u])
+    return e - np.r_[0, np.cumsum(haz)][np.searchsorted(u, t, side="right")]
+
+
+class ResidualModel:
+    """Any regressor fitted to null martingale residuals (more events than expected = high risk)."""
+
+    def __init__(self, reg):
+        self.reg = reg
+
+    def fit(self, X, time, event):
+        self.med = X.median().fillna(0)
+        self.reg.fit(X.fillna(self.med).to_numpy(), null_residual(time, event))
+        return self
+
+    def predict(self, X):
+        return self.reg.predict(X.fillna(self.med).to_numpy())
+
+
+def extra_trees(leaf=15):
+    from sklearn.ensemble import ExtraTreesRegressor
+    return ResidualModel(ExtraTreesRegressor(500, min_samples_leaf=leaf, max_features=0.3, n_jobs=-1, random_state=0))
+
+
+def kernel(gamma=0.01, C=0.3):
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.svm import SVR
+    return ResidualModel(make_pipeline(StandardScaler(), SVR(C=C, gamma=gamma, epsilon=0.1)))
+
+
 def rank01(x):
     return rankdata(x) / len(x)

@@ -56,3 +56,10 @@ def test_features_do_not_depend_on_other_patients(tmp_path):
     keep = m["USUBJID"][:20]
     b = build(m[:20], {k: v[v["USUBJID"].isin(keep)] for k, v in T.items()})
     pd.testing.assert_frame_equal(a.iloc[:20], b)
+
+
+def test_every_model_uses_the_published_risks():
+    from features import CORE, TRIAL
+    from priors import PRIOR
+    need = {"age", "n_sites", "med_advanced", "grade", "ecog_any", "tfi_decay"}
+    assert need <= set(PRIOR) and need <= set(CORE) and need <= set(TRIAL)

@@ -6,8 +6,18 @@ Final submissions close on 18 March 2027.
 
 ## Status
 
-The pipeline runs end to end on **invented** data. It has not been run on the competition
-data yet, so there is no real validation score and nothing has been submitted.
+First submission notebook is ready: [notebook/submission.ipynb](notebook/submission.ipynb).
+No leaderboard score yet.
+
+| Recipe | Registry CV (10 x 5 folds) | Transfer tests (mean of 7) |
+|---|---|---|
+| Registry half: Cox + boosted trees + SVR | 0.6430 | 0.6280 |
+| Trial half: Cox shrunk toward 6 published risks | 0.6413 | 0.6343 |
+
+Transfer tests train on one kind of patient and score another. They stand in for the trial
+half, which has no labels. These numbers are a little optimistic: features were chosen after
+looking at all the training patients, and two of the prior sources describe the RIBANNA
+registry, which may include the same patients.
 
 ## The problem in short
 
@@ -19,7 +29,7 @@ data yet, so there is no real validation score and nothing has been submitted.
 
 | Half | Model | Why |
 |---|---|---|
-| Registry | Rank average of clinical Cox, wide ridge Cox and boosted Cox trees | Labels exist, so CV can guide it |
+| Registry | Rank average of compact Cox, boosted Cox trees and SVR | Labels exist, so CV can guide it |
 | Trial | Clinical Cox only, shrunk toward published risk factors | Fewer registry-specific patterns to carry over |
 
 Visit counts are kept out of the models because they describe the study schedule, not the
@@ -31,7 +41,8 @@ patient. Sources for the published risk factors are in [src/priors.py](src/prior
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python src/validate.py --data data
-.venv/bin/python src/submit.py --data data --out submission.csv
+.venv/bin/python src/final_check.py
+.venv/bin/python src/make_notebook.py
 ```
 
 Download the data from Kaggle after accepting the rules and unzip it into `data/`. It is

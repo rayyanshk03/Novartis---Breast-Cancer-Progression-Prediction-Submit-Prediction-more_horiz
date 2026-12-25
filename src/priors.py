@@ -21,6 +21,10 @@ PRIOR = {
     "ECOG_ECOG_last": np.log(1.20),   # per grade
     "med_advanced": np.log(1.35),
     "n_sites": np.log(1.10),
+    # the same risks for the continuous versions used in features.CORE
+    "grade": np.log(1.35),            # per grade
+    "ecog_any": np.log(1.20),
+    "tfi_decay": np.log(1.35) / 0.7,  # 0.7 = rough gap between a short and a long interval
 }
 LIVER_LOG_HR = np.log(1.77)
 PGR_POSITIVE_LOG_HR = np.log(0.80)
