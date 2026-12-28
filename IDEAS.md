@@ -91,6 +91,9 @@ repeated measurements. The mix was chosen on seed 6100, then tested once on seed
 
 This is the first change whose interval excludes zero. All tests use registry patients, so the size of the gain on real trial patients is unknown.
 
+**Public result (Version 8, 2026-12-28): 0.70, rank unchanged.** Rank follows the unrounded score, so Version 8 is probably no better than
+Version 5 on the public 35%. That sample is small (score noise of about 0.025), so this neither confirms nor rules out a gain of 0.008.
+
 Left out on purpose: the public notebooks' products with a "liver", "PR negative" or "bone only" column (guessed meanings of masked codes),
 and their second stage, which solves weights from past public scores.
 

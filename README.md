@@ -11,10 +11,11 @@ Final submissions close on 18 March 2027.
 | 2026-12-25 | Compact registry blend + compact trial Cox | 0.68 |
 | 2026-12-25 | Same registry blend + wide trial panel | 0.70 |
 | 2026-12-25 | Half compact, half wide registry + wide trial panel | 0.70, rank up from 2,345 to 1,726 |
+| 2026-12-28 | Five other kinds of model mixed into both halves (Version 8) | 0.70, rank unchanged (2,078 before, 2,081 after) |
 
-Next candidate: [notebook/submission_varied.ipynb](notebook/submission_varied.ipynb), not submitted yet. It mixes in five other kinds
-of model (`src/varied.py`) and is the largest local gain so far: +0.008 on both recipes, on fresh splits. `submission.ipynb`,
-`submission_relearn.ipynb` and `submission_curves.ipynb` were planned for 26 December but never submitted; the candidate replaces them.
+The latest submission is [notebook/submission_varied.ipynb](notebook/submission_varied.ipynb). It mixes in five other kinds of model
+(`src/varied.py`) and gained 0.008 on local tests, but that gain did not show on the public board. `submission_relearn.ipynb` and
+`submission_curves.ipynb` were never submitted, and neither was the current `submission.ipynb`.
 
 Local checks:
 
