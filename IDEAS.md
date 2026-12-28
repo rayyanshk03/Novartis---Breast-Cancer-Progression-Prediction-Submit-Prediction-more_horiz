@@ -135,7 +135,7 @@ The registry recipe also lost each time (-0.002 to -0.007). Dropped, so not run 
 with Version 8, so a submission would probably have changed little. The wide panel also looked worse locally before it scored better in
 public, so this does not prove the wide versions are worse on real trial patients.
 
-## Recency model (2026-12-28): next candidate
+## Recency model (2026-12-28): submitted as Version 9
 
 goodpjw2008's registry model ("Two-study survival blend", Apache 2.0), rebuilt in `src/recency.py`: a 59-column table where earlier treatment
 fades as exp(-years), "progressed before day h?" classifiers and a line fitted on pairs. The original singles out one masked drug class; here all
@@ -148,6 +148,10 @@ six are treated alike. Share and recipe were chosen on seed 6100, then run once 
 
 Alone it scores 0.6560 on registry folds, better than any other single model here. The registry interval just includes zero. Rankings agree about 0.98
 with Version 8, and Version 8's larger local gain did not show in public, so expect little visible change.
+
+**Public result (Version 9, 2026-12-28): 0.70, rank unchanged.** Kaggle still lists Versions 8 and 5 as the two best, so Version 9 is probably no better than
+either on the public 35%. Two confirmed local gains in a row have not shown in public. Local tests hold registry patients only; the one change that clearly
+raised the public score (0.68 to 0.70) was to the trial half, and it looked worse locally.
 
 ## Still open
 
