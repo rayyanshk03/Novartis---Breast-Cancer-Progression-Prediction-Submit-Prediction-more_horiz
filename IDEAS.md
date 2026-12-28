@@ -100,13 +100,30 @@ and their second stage, which solves weights from past public scores.
 Board on 2026-12-28: 0.83, 0.83, 0.82 at the top; ours 0.70, rank 2,078. Several teams asked the hosts to check the hidden trial data for a
 leak, because 0.80 needs about 0.94 on the trial half ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131)). No host answer yet.
 
+## SurvivalPFN (2026-12-28): not used
+
+SurvivalPFN v0.1 (Apache 2.0) is a transformer trained on synthetic survival tables. Tested with five versions of our inputs
+(`src/pfn.py`, `src/check_pfn.py`), on the seed 6100 splits, against the Version 8 mixes.
+
+| | Folds | Shifted halves |
+|---|---|---|
+| Version 8, trial recipe | 0.6498 | 0.6420 |
+| SurvivalPFN alone, best of five inputs (smallest table) | 0.6318 | 0.6270 |
+| Trial recipe + 15% of that | 0.6498 (0.0000) | 0.6427 (+0.0006) |
+| Trial recipe + 30% of that | 0.6486 (-0.0012) | 0.6425 (+0.0004) |
+
+The other four inputs lowered both recipes at every share tried (15%, 30%, 50%). The best case is a tie, and it was picked from five, so
+it was not run on the second set of splits and no notebook was built. In the public 0.72 blend it has only about 7% of the trial ranking.
+Real trial patients could still differ: these tests only have registry patients.
+
+To rerun: install `torch`, `omegaconf` and `huggingface_hub`, and set `PFN_PATH` to a folder with the authors' code and weights.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |
 |---|---|---|
 | Relearn on the hidden trial patients | Built and tested, small steady gain (see below) | One submission |
 | Documented trial-only column (THERAPY5) and menopausal status | Never varies in training, meaning is documented | Published effect sizes |
-| Small-data foundation models | Different kind of model; the public blend uses SurvivalPFN (Apache 2.0) on trial patients | Downloading its weights; a local test |
 | Merge with a strong team | Combines independent models | Before 2027-03-11 |
 
 ## Search for outside patient data (2026-12-25)
