@@ -137,3 +137,17 @@ def test_recency_fades_and_treats_every_drug_class_alike(tmp_path):
     B = recency_table(d, M).rename(columns={f"f_class{k % 6 + 1}": f"f_class{k}" for k in range(1, 7)})
     pd.testing.assert_frame_equal(A, B[A.columns])
     f = A[[c for c in A if c.startswith("f_")]]; assert ((f >= 0) & (f <= 1)).all().all()
+
+
+def test_pseudo_times_match_leaving_patients_out_one_by_one():
+    from freetime import pseudo_times
+    r = np.random.default_rng(5); t = r.integers(100, 1500, 60).astype(float); e = r.random(60) < .6
+
+    def area(t, e, h):
+        s, out, last, S = t - 99, 0., 0., 1.
+        for u in np.unique(s[e & (s < h)]):
+            out += S * (u - last); last = u; S *= 1 - ((s == u) & e).sum() / (s >= u).sum()
+        return out + S * (h - last)
+    for h, got in zip((365., 730., 1095.), pseudo_times(t, e)):
+        want = [(60 * area(t, e, h) - 59 * area(np.delete(t, i), np.delete(e, i), h)) / h for i in range(60)]
+        assert np.allclose(got, want)

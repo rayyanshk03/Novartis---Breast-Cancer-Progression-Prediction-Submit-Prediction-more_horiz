@@ -173,6 +173,21 @@ How much of the ranking should be relearned on the ranked patients? Gains over n
 
 Version 6 (Version 7 without relearning) is the control. All gains here are small and none is clearly beyond luck.
 
+## Progression-free time model (2026-12-28): next candidate
+
+A model of expected progression-free time up to one, two and three years, after AlekseiProvorov (Apache 2.0): `src/freetime.py`, `src/check_freetime.py`. It agrees only 0.82 with
+our ranking, where our other variants agree about 0.98. The 30% share is the public author's, fixed before testing. The table without vital signs and the trial-only use were chosen on seed 6100
+and checked once on seed 7700.
+
+| Change | Seed 6100: folds / shifted halves | Seed 7700: folds / shifted halves |
+|---|---|---|
+| Trial half of Version 7, 30% | +0.0021 / +0.0013 | +0.0024 / +0.0018 |
+| The same with vital signs and ECG added | -0.0010 / -0.0007 | +0.0003 / -0.0002 |
+| Registry half of Version 9, 30% | -0.0021 / -0.0022 | not used |
+
+Patient bootstrap of the fold gain: 95% -0.0016 to +0.0054 and -0.0009 to +0.0055, so luck is not ruled out. These are registry patients ranked with the trial recipe.
+Notebook: `notebook/submission_freetime.ipynb` (Version 7 with this one change). On a stand-in test set its trial ranking agrees 0.99 with Version 7.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |

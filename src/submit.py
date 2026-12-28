@@ -6,6 +6,7 @@ from adapt import relearn, similarity
 from curves import with_curves
 from data import load
 from features import CORE, TRIAL, build
+from freetime import FreeTime, time_table
 from models import PriorCox, XGBCox, kernel, rank01
 from priors import PRIOR
 from recency import recency_table, study_model
@@ -23,6 +24,7 @@ REGISTRY_VARIED = 0.0    # share of the five different kinds of model in varied.
 TRIAL_VARIED = 0.0
 REGISTRY_RECENCY = 0.0   # share of the recency model, mixed in after the others
 TRIAL_RECENCY = 0.0
+TRIAL_FREETIME = 0.0     # share of the progression-free time model, mixed in before relearning
 
 
 def predict(root):
@@ -60,6 +62,9 @@ def predict(root):
         mix = TRIAL_RECENCY if s == 1 else REGISTRY_RECENCY
         if mix:
             out[i] = (1 - mix) * rank01(out[i]) + mix * rank01(recency.predict(Q2[i]))
+        if s == 1 and TRIAL_FREETIME:
+            free = FreeTime().fit(time_table(tr, trt), t, e).predict(time_table(te, tet)[i])
+            out[i] = (1 - TRIAL_FREETIME) * rank01(out[i]) + TRIAL_FREETIME * rank01(free)
         if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
             now = rank01(out[i])
             out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))
