@@ -118,6 +118,23 @@ Real trial patients could still differ: these tests only have registry patients.
 
 To rerun: install `torch`, `omegaconf` and `huggingface_hub`, and set `PFN_PATH` to a folder with the authors' code and weights.
 
+## The new models on the full table (2026-12-28): not used
+
+The five kinds of model from Version 8 were refitted on every column (491) and without the event and drug code columns (228), because a
+wide table had raised the public score before (`src/check_full.py`, seed 6100: 50 folds, 24 shifted halves). The rule was set before
+the results: submit once if about as good as Version 8 or better, drop if clearly worse.
+
+| Trial recipe, second half made of | Folds | Shifted halves | Halves won |
+|---|---|---|---|
+| Compact table, 81 columns (Version 8) | 0.6498 | 0.6420 | |
+| All 491 columns | 0.6416 (-0.0082) | 0.6345 (-0.0076) | 0 of 24 |
+| 228 columns | 0.6420 (-0.0078) | 0.6346 (-0.0074) | 0 of 24 |
+| Compact and all, averaged | 0.6464 (-0.0035) | 0.6390 (-0.0030) | 0 of 24 |
+
+The registry recipe also lost each time (-0.002 to -0.007). Dropped, so not run on the second set of splits. The rankings agree about 0.98
+with Version 8, so a submission would probably have changed little. The wide panel also looked worse locally before it scored better in
+public, so this does not prove the wide versions are worse on real trial patients.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |

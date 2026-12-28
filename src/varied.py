@@ -38,6 +38,12 @@ def varied_table(W):
     return Z.drop(columns=[c for c in ("med_since_end", "med_since_first", "med_since_last_start", "pt_dx_days") if c in Z]).replace([np.inf, -np.inf], np.nan)
 
 
+def full_table(W, codes=True):
+    """Every wide column plus the compact table's own ones. codes=False leaves out the many event and drug code columns."""
+    V = varied_table(W); F = pd.concat([W, V[[c for c in V if c not in W]]], axis=1)
+    return F if codes else F.drop(columns=[c for c in F if c.startswith(COUNTS)])
+
+
 def lively(X, least=10):
     return [c for c in X if X[c].nunique() > 1 and len(X) - X[c].fillna(0).value_counts().iloc[0] >= least]
 
