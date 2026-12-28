@@ -8,6 +8,7 @@ from data import load
 from features import CORE, TRIAL, build
 from models import PriorCox, XGBCox, kernel, rank01
 from priors import PRIOR
+from recency import recency_table, study_model
 from varied import FAMILIES, Together, varied_table
 from wide import COUNTS, WidePanel, build_wide, usable
 
@@ -20,6 +21,8 @@ REGISTRY_CURVES = "raw"  # repeated measurements in the wide panel: raw, shrunk 
 TRIAL_CURVES = "raw"
 REGISTRY_VARIED = 0.0    # share of the five different kinds of model in varied.py
 TRIAL_VARIED = 0.0
+REGISTRY_RECENCY = 0.0   # share of the recency model, mixed in after the others
+TRIAL_RECENCY = 0.0
 
 
 def predict(root):
@@ -35,6 +38,8 @@ def predict(root):
         return fitted[kind]
     if REGISTRY_VARIED or TRIAL_VARIED:
         P, Q = varied_table(W), varied_table(V); varied = Together(*[f() for f in FAMILIES.values()]).fit(P, t, e)
+    if REGISTRY_RECENCY or TRIAL_RECENCY:
+        P2, Q2 = recency_table(tr, trt), recency_table(te, tet); recency = study_model().fit(P2, t, e)
     study = te["STUDYTYPE"].to_numpy(); out = np.zeros(len(te))
     for s in np.unique(study):       # the metric ranks within each study, so each gets its own recipe
         i = study == s
@@ -52,6 +57,9 @@ def predict(root):
         mix = TRIAL_VARIED if s == 1 else REGISTRY_VARIED
         if mix:
             out[i] = (1 - mix) * rank01(out[i]) + mix * rank01(varied.predict(Q[i]))
+        mix = TRIAL_RECENCY if s == 1 else REGISTRY_RECENCY
+        if mix:
+            out[i] = (1 - mix) * rank01(out[i]) + mix * rank01(recency.predict(Q2[i]))
         if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
             now = rank01(out[i])
             out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))

@@ -112,7 +112,8 @@ def test_curve_switches_change_only_their_own_half(tmp_path, monkeypatch):
     d = pd.read_csv(tmp_path / "test.csv"); d.loc[:39, "STUDYTYPE"] = 2; d.to_csv(tmp_path / "test.csv", index=False)
     a = predict(tmp_path)["prediction"]
     for name, kind, mine in [("TRIAL_CURVES", "shrunk", slice(40, 80)), ("REGISTRY_CURVES", "none", slice(0, 40)),
-                             ("TRIAL_VARIED", .5, slice(40, 80)), ("REGISTRY_VARIED", .5, slice(0, 40))]:
+                             ("TRIAL_VARIED", .5, slice(40, 80)), ("REGISTRY_VARIED", .5, slice(0, 40)),
+                             ("TRIAL_RECENCY", .5, slice(40, 80)), ("REGISTRY_RECENCY", .5, slice(0, 40))]:
         with monkeypatch.context() as m:
             m.setattr(submit, name, kind); b = predict(tmp_path)["prediction"]
         moved = ~np.isclose(a, b); assert moved[mine].any() and moved.sum() == moved[mine].sum() and np.isfinite(b).all()
@@ -127,3 +128,12 @@ def test_every_kind_of_model_ranks_early_progression_first():
     for name, make_model in FAMILIES.items():
         p = make_model().fit(X[:350], y[:350], e[:350]).predict(X[350:])
         assert np.isfinite(p).all() and cindex(y[350:], e[350:], p) > .65, name
+
+
+def test_recency_fades_and_treats_every_drug_class_alike(tmp_path):
+    from recency import recency_table
+    make(tmp_path, "train", 120, 2, 5); d, T = load(tmp_path, "train"); A = recency_table(d, T)
+    M = dict(T); M["PriorMED"] = T["PriorMED"].assign(PTMEDNAM=T["PriorMED"]["PTMEDNAM"].map({1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 1}))
+    B = recency_table(d, M).rename(columns={f"f_class{k % 6 + 1}": f"f_class{k}" for k in range(1, 7)})
+    pd.testing.assert_frame_equal(A, B[A.columns])
+    f = A[[c for c in A if c.startswith("f_")]]; assert ((f >= 0) & (f <= 1)).all().all()

@@ -17,6 +17,9 @@ The latest submission is [notebook/submission_varied.ipynb](notebook/submission_
 (`src/varied.py`) and gained 0.008 on local tests, but that gain did not show on the public board. `submission_relearn.ipynb` and
 `submission_curves.ipynb` were never submitted, and neither was the current `submission.ipynb`.
 
+Next candidate, not submitted yet: [notebook/submission_recency.ipynb](notebook/submission_recency.ipynb). It mixes in a model where earlier treatment
+fades with time (`src/recency.py`): +0.004 to +0.005 on local folds over the latest submission.
+
 Local checks:
 
 | Recipe | Registry CV (10 x 5 folds) | Transfer tests (mean of 7) |
@@ -69,6 +72,7 @@ The wide panel in [src/wide.py](src/wide.py) follows the design of two public Ap
 prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. The code is our own.
 The model types in [src/varied.py](src/varied.py) also follow *Breasts and Hope* and the authors it credits (caoyupeng, Roman M,
 AlekseiProvorov, goodpjw2008; Apache 2.0), without its features that give masked codes a clinical meaning.
+The model in [src/recency.py](src/recency.py) follows goodpjw2008, *Two-study survival blend* (Apache 2.0), with all masked drug classes treated alike.
 Masked columns are used only as numbered codes.
 
 ## Run it
