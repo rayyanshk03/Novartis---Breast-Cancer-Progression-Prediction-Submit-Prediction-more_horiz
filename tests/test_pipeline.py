@@ -111,7 +111,19 @@ def test_curve_switches_change_only_their_own_half(tmp_path, monkeypatch):
     make(tmp_path, "train", 200, 2, 5); make(tmp_path, "test", 80, 1, 6)
     d = pd.read_csv(tmp_path / "test.csv"); d.loc[:39, "STUDYTYPE"] = 2; d.to_csv(tmp_path / "test.csv", index=False)
     a = predict(tmp_path)["prediction"]
-    for name, kind, mine in [("TRIAL_CURVES", "shrunk", slice(40, 80)), ("REGISTRY_CURVES", "none", slice(0, 40))]:
+    for name, kind, mine in [("TRIAL_CURVES", "shrunk", slice(40, 80)), ("REGISTRY_CURVES", "none", slice(0, 40)),
+                             ("TRIAL_VARIED", .5, slice(40, 80)), ("REGISTRY_VARIED", .5, slice(0, 40))]:
         with monkeypatch.context() as m:
             m.setattr(submit, name, kind); b = predict(tmp_path)["prediction"]
         moved = ~np.isclose(a, b); assert moved[mine].any() and moved.sum() == moved[mine].sum() and np.isfinite(b).all()
+
+
+def test_every_kind_of_model_ranks_early_progression_first():
+    from metric import cindex
+    from varied import FAMILIES
+    r = np.random.default_rng(3); X = pd.DataFrame(r.normal(size=(500, 6)), columns=list("abcdef")); X["blank"] = np.nan; X.loc[::9, "b"] = np.nan
+    t = 100 + 600 * r.exponential(size=500) * np.exp(-1.2 * X["a"].to_numpy()); stop = r.uniform(200, 1500, 500)
+    y, e = np.minimum(t, stop), (t <= stop).astype(int)
+    for name, make_model in FAMILIES.items():
+        p = make_model().fit(X[:350], y[:350], e[:350]).predict(X[350:])
+        assert np.isfinite(p).all() and cindex(y[350:], e[350:], p) > .65, name

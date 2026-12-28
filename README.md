@@ -6,13 +6,15 @@ Final submissions close on 18 March 2027.
 
 ## Status
 
-Latest submitted notebook: [notebook/submission.ipynb](notebook/submission.ipynb).
-
 | Date | Submission | Public score |
 |---|---|---|
 | 2026-12-25 | Compact registry blend + compact trial Cox | 0.68 |
 | 2026-12-25 | Same registry blend + wide trial panel | 0.70 |
 | 2026-12-25 | Half compact, half wide registry + wide trial panel | 0.70, rank up from 2,345 to 1,726 |
+
+Next candidate: [notebook/submission_varied.ipynb](notebook/submission_varied.ipynb), not submitted yet. It mixes in five other kinds
+of model (`src/varied.py`) and is the largest local gain so far: +0.008 on both recipes, on fresh splits. `submission.ipynb`,
+`submission_relearn.ipynb` and `submission_curves.ipynb` were planned for 26 December but never submitted; the candidate replaces them.
 
 Local checks:
 
@@ -37,8 +39,9 @@ What the score can realistically reach, and the ideas tested so far, are in [IDE
 Repeated measurements add noise to the wide panel: leaving them out gained 0.003 on registry folds, and shrinking each
 patient's trend gained 0.003 on shifted groups (`src/curves.py`, `src/check_measures.py`). Both are within the range of luck.
 
-Tried and not used: day-by-day classifiers, a boosted time model and a linear pair model. Each one lowered
-the registry mix by 0.002 to 0.004 on local folds (`src/check_diverse.py`).
+An earlier test of day-by-day classifiers, a boosted time model and a linear pair model lowered the registry mix by 0.002 to
+0.004 (`src/check_diverse.py`). Those were XGBoost and linear versions on the wide table. CatBoost and kernel versions on a compact
+table with fading treatment times do help.
 
 Transfer tests train on one kind of patient and score another. They stand in for the trial
 half, which has no labels. These numbers are a little optimistic: features were chosen after
@@ -63,6 +66,8 @@ patient. Sources for the published risk factors are in [src/priors.py](src/prior
 
 The wide panel in [src/wide.py](src/wide.py) follows the design of two public Apache 2.0 Kaggle notebooks:
 prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. The code is our own.
+The model types in [src/varied.py](src/varied.py) also follow *Breasts and Hope* and the authors it credits (caoyupeng, Roman M,
+AlekseiProvorov, goodpjw2008; Apache 2.0), without its features that give masked codes a clinical meaning.
 Masked columns are used only as numbered codes.
 
 ## Run it

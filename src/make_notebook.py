@@ -6,7 +6,7 @@ Several switches are separated by commas; text values keep their quotes: `'TRIAL
 import json, re, sys
 from pathlib import Path
 SRC = Path(__file__).parent
-MODS = ["data", "features", "priors", "models", "wide", "curves", "adapt", "submit"]
+MODS = ["data", "features", "priors", "models", "wide", "curves", "varied", "adapt", "submit"]
 
 
 SWITCHES, NAME = ([x.split("=") for x in sys.argv[1].split(",")], sys.argv[2]) if len(sys.argv) == 3 else ([], "submission")
@@ -36,7 +36,9 @@ print("submission.csv written:", len(sub), "rows")'''
 nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: half compact blend (prior-shrunk Cox, boosted Cox trees, SVR), half wide panel. "
                      "Trial patients: mostly the wide panel (four learners, one vote each), mixed with a compact Cox.\n\nThe wide panel follows the design of two public "
                      "Apache 2.0 notebooks: prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. "
-                     "Masked columns are used only as numbered codes."),
+                     "Masked columns are used only as numbered codes.\n\nWhen the `VARIED` switches are on, half of each ranking comes from five other kinds of model (kernels, "
+                     "CatBoost failure times, CatBoost Cox, progressed before day h, interval hazard). Their types and settings follow *Breasts and Hope* and the authors it "
+                     "credits: caoyupeng, Roman M, AlekseiProvorov and goodpjw2008 (all Apache 2.0), without the features that give masked codes a meaning."),
                 *[cell("code", code(m)) for m in MODS], cell("code", RUN)],
       "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}

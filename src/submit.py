@@ -8,6 +8,7 @@ from data import load
 from features import CORE, TRIAL, build
 from models import PriorCox, XGBCox, kernel, rank01
 from priors import PRIOR
+from varied import FAMILIES, Together, varied_table
 from wide import COUNTS, WidePanel, build_wide, usable
 
 # One switch changes per submission, so a score change has one cause.
@@ -17,6 +18,8 @@ TRIAL_WEIGHTED = False   # favour training patients who resemble the trial patie
 TRIAL_RELEARN = 0.0      # share of the ranking relearned on the trial patients themselves
 REGISTRY_CURVES = "raw"  # repeated measurements in the wide panel: raw, shrunk or none
 TRIAL_CURVES = "raw"
+REGISTRY_VARIED = 0.0    # share of the five different kinds of model in varied.py
+TRIAL_VARIED = 0.0
 
 
 def predict(root):
@@ -30,6 +33,8 @@ def predict(root):
         if kind not in fitted:
             A, B = with_curves(kind, W, V, (tr, trt), (te, tet)); fitted[kind] = WidePanel().fit(A, t, e), B
         return fitted[kind]
+    if REGISTRY_VARIED or TRIAL_VARIED:
+        P, Q = varied_table(W), varied_table(V); varied = Together(*[f() for f in FAMILIES.values()]).fit(P, t, e)
     study = te["STUDYTYPE"].to_numpy(); out = np.zeros(len(te))
     for s in np.unique(study):       # the metric ranks within each study, so each gets its own recipe
         i = study == s
@@ -44,6 +49,9 @@ def predict(root):
             compact = np.mean([rank01(k.fit(X[CORE], t, e).predict(Z.loc[i, CORE])) for k in ms], axis=0)
             (m, B), share = wide(REGISTRY_CURVES), REGISTRY_WIDE
         out[i] = share * rank01(m.predict(B[i])) + (1 - share) * rank01(compact)
+        mix = TRIAL_VARIED if s == 1 else REGISTRY_VARIED
+        if mix:
+            out[i] = (1 - mix) * rank01(out[i]) + mix * rank01(varied.predict(Q[i]))
         if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
             now = rank01(out[i])
             out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))

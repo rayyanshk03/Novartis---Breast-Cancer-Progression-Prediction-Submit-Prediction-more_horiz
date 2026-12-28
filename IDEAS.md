@@ -77,13 +77,33 @@ The review's criticisms, checked:
 - Right, small: 47 of 335 "trial-like" patients have no baseline ECOG. That group is only a diagnostic.
 - Right, tiny: the two baseline definitions give a different weight for 6 of 1,073 patients.
 
+## Different kinds of model (2026-12-28)
+
+The public blend that scores 0.72 mixes about ten kinds of model; ours were nearly all ridge Cox and boosted Cox. Five more kinds
+were built in `src/varied.py` on a compact table: kernels, CatBoost failure times, CatBoost Cox, "progressed before day h?" and an
+interval hazard. Equal votes, no tuning. Half of each recipe's ranking now comes from them; the registry's wide panel also drops the
+repeated measurements. The mix was chosen on seed 6100, then tested once on seed 7700 (50 folds, 24 shifted halves, `src/check_varied.py`).
+
+| Recipe | Folds, before | Folds, after | Folds won | Shifted halves | Patient bootstrap (95%) |
+|---|---|---|---|---|---|
+| Registry | 0.6443 | 0.6529 (+0.0086) | 82% | +0.0065 | +0.0025 to +0.0150 |
+| Trial | 0.6424 | 0.6502 (+0.0078) | 88% | +0.0057 | +0.0027 to +0.0123 |
+
+This is the first change whose interval excludes zero. All tests use registry patients, so the size of the gain on real trial patients is unknown.
+
+Left out on purpose: the public notebooks' products with a "liver", "PR negative" or "bone only" column (guessed meanings of masked codes),
+and their second stage, which solves weights from past public scores.
+
+Board on 2026-12-28: 0.83, 0.83, 0.82 at the top; ours 0.70, rank 2,078. Several teams asked the hosts to check the hidden trial data for a
+leak, because 0.80 needs about 0.94 on the trial half ([thread](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/773131)). No host answer yet.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |
 |---|---|---|
 | Relearn on the hidden trial patients | Built and tested, small steady gain (see below) | One submission |
 | Documented trial-only column (THERAPY5) and menopausal status | Never varies in training, meaning is documented | Published effect sizes |
-| Small-data foundation models | Different kind of model | A licence that allows company use; offline weights |
+| Small-data foundation models | Different kind of model; the public blend uses SurvivalPFN (Apache 2.0) on trial patients | Downloading its weights; a local test |
 | Merge with a strong team | Combines independent models | Before 2027-03-11 |
 
 ## Search for outside patient data (2026-12-25)
