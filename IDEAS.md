@@ -157,6 +157,22 @@ with Version 8, and Version 8's larger local gain did not show in public, so exp
 either on the public 35%. Two confirmed local gains in a row have not shown in public. Local tests hold registry patients only; the one change that clearly
 raised the public score (0.68 to 0.70) was to the trial half, and it looked worse locally.
 
+## Building on Version 7 (2026-12-28): two candidates
+
+How much of the ranking should be relearned on the ranked patients? Gains over no relearning, penalty 0.3 (`src/check_share.py`, 74 splits each on seeds 6100 / 7700):
+
+| Recipe | Share | Folds | Shifted halves |
+|---|---|---|---|
+| Trial half of Version 7 | 30% (Version 7) | +0.0008 / +0.0006 | +0.0010 / +0.0016 |
+| | 60% | +0.0009 / +0.0005 | +0.0010 / +0.0024 |
+| | 100% | -0.0004 / -0.0005 | -0.0008 / +0.0015 |
+| Registry half of Version 9 | 30% | -0.0005 / -0.0007 | +0.0002 / +0.0004 |
+
+- `notebook/submission_relearn60.ipynb`: Version 7 with a 60% share. On a stand-in test set its trial ranking agrees 0.997 with Version 7, so expect little change.
+- `notebook/submission_combined.ipynb`: the trial half of Version 7 with the registry half of Version 9. Its registry ranking agrees 0.96 with Version 7.
+
+Version 6 (Version 7 without relearning) is the control. All gains here are small and none is clearly beyond luck.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |

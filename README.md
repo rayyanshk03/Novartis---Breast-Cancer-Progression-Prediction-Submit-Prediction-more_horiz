@@ -21,6 +21,8 @@ about 0.005 on local tests, and neither gain showed in public. `submission_curve
 never submitted.
 
 **Best so far:** [notebook/submission_relearn.ipynb](notebook/submission_relearn.ipynb) (Version 7, 0.71).
+Next candidates, not submitted yet: [submission_combined.ipynb](notebook/submission_combined.ipynb) (Version 7's trial half, Version 9's registry half)
+and [submission_relearn60.ipynb](notebook/submission_relearn60.ipynb) (twice the relearning share).
 
 Local checks:
 
