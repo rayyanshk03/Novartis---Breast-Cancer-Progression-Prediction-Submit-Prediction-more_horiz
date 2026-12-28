@@ -13,11 +13,14 @@ Final submissions close on 18 March 2027.
 | 2026-12-25 | Half compact, half wide registry + wide trial panel | 0.70, rank up from 2,345 to 1,726 |
 | 2026-12-28 | Five other kinds of model mixed into both halves (Version 8) | 0.70, rank unchanged (2,078 before, 2,081 after) |
 | 2026-12-28 | Recency model mixed into both halves (Version 9) | 0.70, rank unchanged (2,083) |
+| 2026-12-28 | Version 5 + compact Cox mixed into the trial half + ranking relearned on the trial patients (Version 7) | **0.71**, rank up from 2,083 to 1,869 |
 
-The latest submission is [notebook/submission_recency.ipynb](notebook/submission_recency.ipynb) (Version 9). It adds a model where earlier treatment
+The most complex version is [notebook/submission_recency.ipynb](notebook/submission_recency.ipynb) (Version 9). It adds a model where earlier treatment
 fades with time (`src/recency.py`) to [notebook/submission_varied.ipynb](notebook/submission_varied.ipynb) (Version 8). Versions 8 and 9 gained 0.008 and
-about 0.005 on local tests, and neither gain showed in public. `submission_relearn.ipynb`, `submission_curves.ipynb` and the current
-`submission.ipynb` were never submitted.
+about 0.005 on local tests, and neither gain showed in public. `submission_curves.ipynb` and the current `submission.ipynb` (Version 6) were
+never submitted.
+
+**Best so far:** [notebook/submission_relearn.ipynb](notebook/submission_relearn.ipynb) (Version 7, 0.71).
 
 Local checks:
 

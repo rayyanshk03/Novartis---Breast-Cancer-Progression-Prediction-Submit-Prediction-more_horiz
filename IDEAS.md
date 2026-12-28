@@ -29,7 +29,11 @@ These are our own simple versions, so a better-tuned version could do better.
 
 ### Relearning, tested again on fresh splits (`src/check_relearn.py`)
 
-Setting fixed beforehand: penalty 0.3, 30% share. Notebook: `notebook/submission_relearn.ipynb`. Not submitted yet.
+Setting fixed beforehand: penalty 0.3, 30% share. Notebook: `notebook/submission_relearn.ipynb`.
+
+**Public result (Version 7, 2026-12-28): 0.71, rank 2,083 to 1,869, our best.** It differs from Version 5 in two ways, both in the trial half: 35% compact Cox and
+30% relearned on the trial patients. Version 8 has the same compact Cox plus the new models, without relearning, and stayed at 0.70, so relearning is the likelier cause. One score cannot
+prove it: the step is smaller than the public noise (about 0.025). Version 6 (compact Cox only) would separate the two.
 
 | Test (20 splits each) | Gain on the trial recipe | Splits won |
 |---|---|---|
