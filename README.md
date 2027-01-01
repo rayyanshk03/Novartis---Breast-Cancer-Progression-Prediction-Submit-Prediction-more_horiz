@@ -14,16 +14,20 @@ Final submissions close on 18 March 2027.
 | 2026-12-28 | Five other kinds of model mixed into both halves (Version 8) | 0.70, rank unchanged (2,078 before, 2,081 after) |
 | 2026-12-28 | Recency model mixed into both halves (Version 9) | 0.70, rank unchanged (2,083) |
 | 2026-12-28 | Version 5 + compact Cox mixed into the trial half + ranking relearned on the trial patients (Version 7) | **0.71**, rank up from 2,083 to 1,869 |
+| 2027-01-01 | Version 7 + 30% progression-free time model in the trial half (Version 12) | 0.71 |
+| 2027-01-01 | Version 7's trial half + Version 9's registry half (Version 10) | 0.70 |
+| 2027-01-01 | Version 7 without relearning on the trial patients (Version 6) | 0.71, rank 2,289 before these three, 1,858 after |
 
 The most complex version is [notebook/submission_recency.ipynb](notebook/submission_recency.ipynb) (Version 9). It adds a model where earlier treatment
 fades with time (`src/recency.py`) to [notebook/submission_varied.ipynb](notebook/submission_varied.ipynb) (Version 8). Versions 8 and 9 gained 0.008 and
-about 0.005 on local tests, and neither gain showed in public. `submission_curves.ipynb` and the current `submission.ipynb` (Version 6) were
+about 0.005 on local tests, and neither gain showed in public. `submission_curves.ipynb` was
 never submitted.
 
-**Best so far:** [notebook/submission_relearn.ipynb](notebook/submission_relearn.ipynb) (Version 7, 0.71).
-Next candidates, saved on Kaggle as Versions 10 and 11, not submitted yet: [submission_combined.ipynb](notebook/submission_combined.ipynb) (Version 7's trial half, Version 9's registry half)
-and [submission_relearn60.ipynb](notebook/submission_relearn60.ipynb) (twice the relearning share).
-A third, saved as Version 12, [submission_freetime.ipynb](notebook/submission_freetime.ipynb), adds a progression-free time model after AlekseiProvorov (Apache 2.0) to Version 7's trial half (`src/freetime.py`).
+**Best so far:** 0.71, from Versions 6, 7 and 12. One of the two new ones is a little better in the decimals Kaggle hides, because the rank rose
+from 2,289 to 1,858. Version 6 also reached 0.71, so the compact Cox in the trial half explains at least part of the earlier step from 0.70, not only the relearning.
+Version 10 fell to 0.70: Version 9's registry half gains in local tests but has not helped in public.
+Version 12 is [submission_freetime.ipynb](notebook/submission_freetime.ipynb), with a progression-free time model after AlekseiProvorov (Apache 2.0, `src/freetime.py`);
+Version 7 is [submission_relearn.ipynb](notebook/submission_relearn.ipynb). Version 11, [submission_relearn60.ipynb](notebook/submission_relearn60.ipynb), is saved but not submitted.
 
 Local checks:
 
