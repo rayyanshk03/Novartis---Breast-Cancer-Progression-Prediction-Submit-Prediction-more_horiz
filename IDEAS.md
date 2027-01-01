@@ -208,6 +208,20 @@ Notebook: `notebook/submission_kumo.ipynb`. To run it offline, attach the public
 checked against the published fingerprints before use.
 Version 13 ran on Kaggle in 95 seconds and its six sample predictions match the ones made here. On a stand-in test of 920 patients it took 13 minutes on a Mac and 5.2 GB of graphics memory.
 
+## How did similar patients do? (2027-01-02): not used
+
+After aikhmelnytskyy's "women alike" (Apache 2.0): forests guess each block of columns from the others, without outcomes, and patients who share leaves count as
+similar. The new column is how the 50 most similar training patients did. Ours groups columns by source table only (`src/alike.py`, `src/check_alike.py`).
+
+| Seed 6100, 74 splits | Folds | Shifted halves |
+|---|---|---|
+| The column alone | 0.6030 | 0.6010 |
+| Kernel models with it | -0.0003 | +0.0005 |
+| Kernel models with it shuffled (control) | -0.0006 | -0.0005 |
+| Version 13's registry recipe + 10% of it | -0.0001 | +0.0009 |
+
+The author reports +0.0087 on a small neural network with other columns. That did not carry over to our models, so it was not run on the second seed.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |

@@ -10,6 +10,8 @@ from sklearn.model_selection import StratifiedKFold
 from adapt import relearn
 from data import load
 from kumo import Kumo, kumo_tables
+from recency import recency_table
+from varied import full_table
 from metric import cindex
 from models import rank01
 from transfer import halves
@@ -19,7 +21,7 @@ NEW = ("kernels", "time", "cat_cox", "by_day", "hazard"); SHARES = (.15, .3, .5)
 
 
 def fit(seed, reps, nh, path, members, names):
-    d, T = load("data", "train"); t, e = d.PROGRESSDAY.to_numpy(float), d.PROGRESS.to_numpy(int); W = build_wide(d, T); M = kumo_tables(d, T, W); print({n: M[n].shape[1] for n in names}, flush=True)
+    d, T = load("data", "train"); t, e = d.PROGRESSDAY.to_numpy(float), d.PROGRESS.to_numpy(int); W = build_wide(d, T); M = kumo_tables(d, T, W) | {"recency": recency_table(d, T), "full": full_table(W, codes=False)}; print({n: M[n].shape[1] for n in names}, flush=True)
     splits = [("folds", a, b) for r in range(reps) for a, b in StratifiedKFold(5, shuffle=True, random_state=seed + r).split(t, e)] + [("halves", a, b) for a, b in halves(W, nh, seed)]
     try:
         out = pickle.load(open(path, "rb"))          # carry on after a stop
