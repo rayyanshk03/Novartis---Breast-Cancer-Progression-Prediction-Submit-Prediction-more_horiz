@@ -29,6 +29,9 @@ Version 10 fell to 0.70: Version 9's registry half gains in local tests but has 
 Version 12 is [submission_freetime.ipynb](notebook/submission_freetime.ipynb), with a progression-free time model after AlekseiProvorov (Apache 2.0, `src/freetime.py`);
 Version 7 is [submission_relearn.ipynb](notebook/submission_relearn.ipynb). Version 11, [submission_relearn60.ipynb](notebook/submission_relearn60.ipynb), is saved but not submitted.
 
+**Next candidate:** Version 13, [submission_kumo.ipynb](notebook/submission_kumo.ipynb), saved on Kaggle and not submitted yet. Half of each ranking comes from NVIDIA's pretrained
+Kumo Tabular (`src/kumo.py`). It gained 0.0044 (trial recipe) and 0.0052 (registry recipe) on a second set of splits that played no part in choosing it.
+
 Local checks:
 
 | Recipe | Registry CV (10 x 5 folds) | Transfer tests (mean of 7) |
@@ -82,6 +85,7 @@ prvsiyan, *Breasts and Hope*, and kalidenaiarys, *Clinical Cox domain ranks*. Th
 The model types in [src/varied.py](src/varied.py) also follow *Breasts and Hope* and the authors it credits (caoyupeng, Roman M,
 AlekseiProvorov, goodpjw2008; Apache 2.0), without its features that give masked codes a clinical meaning.
 The model in [src/recency.py](src/recency.py) follows goodpjw2008, *Two-study survival blend* (Apache 2.0), with all masked drug classes treated alike.
+The model in [src/kumo.py](src/kumo.py) is NVIDIA's Kumo Tabular as published (weights OpenMDW 1.1, code Apache 2.0), asked one question per year after aikhmelnytskyy (Apache 2.0).
 Masked columns are used only as numbered codes.
 
 ## Run it

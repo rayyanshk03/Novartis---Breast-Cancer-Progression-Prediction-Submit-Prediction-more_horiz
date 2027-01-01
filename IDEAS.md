@@ -188,6 +188,26 @@ and checked once on seed 7700.
 Patient bootstrap of the fold gain: 95% -0.0016 to +0.0054 and -0.0009 to +0.0055, so luck is not ruled out. These are registry patients ranked with the trial recipe.
 Notebook: `notebook/submission_freetime.ipynb` (Version 7 with this one change). On a stand-in test set its trial ranking agrees 0.99 with Version 7.
 
+## NVIDIA's Kumo Tabular (2027-01-02): next candidate, Version 13
+
+[Kumo Tabular](https://huggingface.co/nvidia) is a transformer already trained by NVIDIA on other tables (weights OpenMDW 1.1, code Apache 2.0). It is not
+trained again here: it reads our training patients as examples and answers "progressed within 1, 2, 3 years?" for a new one. Asking it per year follows
+aikhmelnytskyy's public notebook (Apache 2.0). Our three input tables and the check are our own (`src/kumo.py`, `src/check_kumo.py`).
+
+The recipe was chosen on seed 6100 and then fixed: mean over three short tables, half of each ranking. Seed 7700 was run once to confirm it.
+
+| Change in C-index (74 splits each) | Seed 6100, folds / shifted halves | Seed 7700, folds / shifted halves | Splits better, seed 7700 |
+|---|---|---|---|
+| Kumo alone | 0.6506 / 0.6393 | 0.6506 / 0.6361 | |
+| Trial recipe of Version 12 + Kumo | +0.0042 / +0.0015 | +0.0044 / +0.0016 | 84% / 71% |
+| Registry recipe of Version 7 + Kumo | +0.0053 / +0.0035 | +0.0052 / +0.0030 | 86% / 88% |
+| Registry recipe of Version 9 + Kumo | no gain | not run | |
+
+The trial recipe is measured on registry patients, because no trial outcomes are available. Earlier local gains of this size (Versions 8 and 9) did not show in public.
+Notebook: `notebook/submission_kumo.ipynb`. To run it offline, attach the public Kaggle dataset `aikhmelnytskyy/kumo-tabular-offline`; the weights and the package are
+checked against the published fingerprints before use.
+Version 13 ran on Kaggle in 95 seconds and its six sample predictions match the ones made here. On a stand-in test of 920 patients it took 13 minutes on a Mac and 5.2 GB of graphics memory.
+
 ## Still open
 
 | Idea | Why it could matter | What it needs |

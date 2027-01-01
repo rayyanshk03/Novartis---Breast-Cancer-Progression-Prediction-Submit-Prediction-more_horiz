@@ -7,6 +7,7 @@ from curves import with_curves
 from data import load
 from features import CORE, TRIAL, build
 from freetime import FreeTime, time_table
+from kumo import Kumo, kumo_tables
 from models import PriorCox, XGBCox, kernel, rank01
 from priors import PRIOR
 from recency import recency_table, study_model
@@ -25,6 +26,8 @@ TRIAL_VARIED = 0.0
 REGISTRY_RECENCY = 0.0   # share of the recency model, mixed in after the others
 TRIAL_RECENCY = 0.0
 TRIAL_FREETIME = 0.0     # share of the progression-free time model, mixed in before relearning
+REGISTRY_KUMO = 0.0      # share of NVIDIA's pretrained Kumo Tabular, which reads the training patients as examples
+TRIAL_KUMO = 0.0
 
 
 def predict(root):
@@ -42,6 +45,8 @@ def predict(root):
         P, Q = varied_table(W), varied_table(V); varied = Together(*[f() for f in FAMILIES.values()]).fit(P, t, e)
     if REGISTRY_RECENCY or TRIAL_RECENCY:
         P2, Q2 = recency_table(tr, trt), recency_table(te, tet); recency = study_model().fit(P2, t, e)
+    if REGISTRY_KUMO or TRIAL_KUMO:
+        P3, Q3 = kumo_tables(tr, trt, W), kumo_tables(te, tet, V)
     study = te["STUDYTYPE"].to_numpy(); out = np.zeros(len(te))
     for s in np.unique(study):       # the metric ranks within each study, so each gets its own recipe
         i = study == s
@@ -65,6 +70,10 @@ def predict(root):
         if s == 1 and TRIAL_FREETIME:
             free = FreeTime().fit(time_table(tr, trt), t, e).predict(time_table(te, tet)[i])
             out[i] = (1 - TRIAL_FREETIME) * rank01(out[i]) + TRIAL_FREETIME * rank01(free)
+        mix = TRIAL_KUMO if s == 1 else REGISTRY_KUMO
+        if mix:
+            kumo = np.mean([rank01(Kumo().fit(P3[k], t, e).predict(Q3[k][i])) for k in P3], axis=0)
+            out[i] = (1 - mix) * rank01(out[i]) + mix * rank01(kumo)
         if s == 1 and TRIAL_RELEARN and i.sum() >= 50:
             now = rank01(out[i])
             out[i] = (1 - TRIAL_RELEARN) * now + TRIAL_RELEARN * rank01(relearn(V[i], now))

@@ -151,3 +151,37 @@ def test_pseudo_times_match_leaving_patients_out_one_by_one():
     for h, got in zip((365., 730., 1095.), pseudo_times(t, e)):
         want = [(60 * area(t, e, h) - 59 * area(np.delete(t, i), np.delete(e, i), h)) / h for i in range(60)]
         assert np.allclose(got, want)
+
+
+def test_kumo_share_changes_only_its_own_half(tmp_path, monkeypatch):
+    """A stand-in replaces the 855 MB network: it ranks by the first column, so only the mixing is checked."""
+    class Stand:
+        def fit(self, X, t, e): self.c = X.columns[0]; return self
+        def predict(self, Q): return -Q[self.c].fillna(0).to_numpy(float)
+    make(tmp_path, "train", 200, 2, 5); make(tmp_path, "test", 80, 1, 6); monkeypatch.setattr(submit, "Kumo", Stand)
+    d = pd.read_csv(tmp_path / "test.csv"); d.loc[:39, "STUDYTYPE"] = 2; d.to_csv(tmp_path / "test.csv", index=False); a = predict(tmp_path)["prediction"]
+    for name, mine in (("TRIAL_KUMO", slice(40, 80)), ("REGISTRY_KUMO", slice(0, 40))):
+        with monkeypatch.context() as m:
+            m.setattr(submit, name, .5); b = predict(tmp_path)["prediction"]
+        moved = ~np.isclose(a, b); assert moved[mine].any() and moved.sum() == moved[mine].sum() and np.isfinite(b).all()
+
+
+def test_kumo_leaves_out_patients_lost_before_each_date(monkeypatch):
+    import kumo, torch
+    seen = []
+    class Table(pd.DataFrame):
+        def drop_columns(self, c): return self.drop(columns=c)
+    class sdm:
+        class TableTensor:
+            @staticmethod
+            def from_pandas(df, stypes, device):
+                class T:
+                    def drop_columns(s, c): return df.drop(columns=c)
+                    def __getitem__(s, k): return df[k[1]]
+                    x = df
+                return T()
+    def model(x_context, y_context, x_query, num_estimators, generator):
+        seen.append(list(zip(x_context["a"], y_context))); return pd.DataFrame({"no": [.5, .5], "yes": [.5, .5]})
+    monkeypatch.setattr(kumo, "network", lambda d=None: (sdm, model, "cpu"))
+    X = pd.DataFrame({"a": [0., 1, 2, 3]}); kumo.Kumo().fit(X, [200, 300, 800, 2000], [1, 0, 1, 0]).predict(X[:2])
+    assert seen == [[(0., "yes"), (2., "no"), (3., "no")], [(0., "yes"), (2., "no"), (3., "no")], [(0., "yes"), (2., "yes"), (3., "no")]]

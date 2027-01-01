@@ -6,7 +6,7 @@ Several switches are separated by commas; text values keep their quotes: `'TRIAL
 import json, re, sys
 from pathlib import Path
 SRC = Path(__file__).parent
-MODS = ["data", "features", "priors", "models", "wide", "curves", "varied", "recency", "freetime", "adapt", "submit"]
+MODS = ["data", "features", "priors", "models", "wide", "curves", "varied", "recency", "freetime", "kumo", "adapt", "submit"]
 
 
 SWITCHES, NAME = ([x.split("=") for x in sys.argv[1].split(",")], sys.argv[2]) if len(sys.argv) == 3 else ([], "submission")
@@ -39,7 +39,7 @@ nb = {"cells": [cell("markdown", "# Novartis PFS ranking\nRegistry patients: hal
                      "Masked columns are used only as numbered codes.\n\nWhen the `VARIED` switches are on, half of each ranking comes from five other kinds of model (kernels, "
                      "CatBoost failure times, CatBoost Cox, progressed before day h, interval hazard). Their types and settings follow *Breasts and Hope* and the authors it "
                      "credits: caoyupeng, Roman M, AlekseiProvorov and goodpjw2008 (all Apache 2.0), without the features that give masked codes a meaning.\n\nWhen the `RECENCY` switches are on, half of the final ranking comes from a small "
-                     "table where earlier treatment fades with time, after goodpjw2008, *Two-study survival blend* (Apache 2.0). All six masked drug classes are treated alike.\n\nWhen `TRIAL_FREETIME` is on, that share of the trial ranking comes from a model of expected progression-free time, after AlekseiProvorov (Apache 2.0)."),
+                     "table where earlier treatment fades with time, after goodpjw2008, *Two-study survival blend* (Apache 2.0). All six masked drug classes are treated alike.\n\nWhen `TRIAL_FREETIME` is on, that share of the trial ranking comes from a model of expected progression-free time, after AlekseiProvorov (Apache 2.0).\n\nWhen the `KUMO` switches are on, that share comes from NVIDIA's pretrained *Kumo Tabular* (weights OpenMDW 1.1, code Apache 2.0), used as published, with one question per year as in aikhmelnytskyy's notebook (Apache 2.0). Its files are checked against the published fingerprints."),
                 *[cell("code", code(m)) for m in MODS], cell("code", RUN)],
       "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                    "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
